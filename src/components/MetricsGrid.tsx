@@ -14,17 +14,31 @@ export function MetricsGrid({
 }: MetricsGridProps) {
   const s = isActive ? snapshot : null
 
+  const isCnn = Boolean(s && s.engineUsed === 'cnn-v2' && s.cnnOpenProb !== null)
+
   const cards = [
-    {
-      label: 'Eye Aspect Ratio',
-      value: s && s.faceDetected ? s.avgEar.toFixed(3) : '--',
-      sub:
-        s && s.faceDetected
-          ? `L ${s.leftEar.toFixed(2)} · R ${s.rightEar.toFixed(2)}`
-          : `Cutoff < ${earThreshold.toFixed(2)}`,
-      highlight: s?.eyesClosed ? 'rose' : 'teal',
-      icon: Eye,
-    },
+    isCnn && s && s.cnnOpenProb !== null
+      ? {
+          label: 'CNN Eye State',
+          value: s.faceDetected
+            ? `${Math.round(s.cnnOpenProb * 100)}% Open`
+            : '--',
+          sub: s.faceDetected
+            ? `EAR ${s.avgEar.toFixed(2)} · ${s.cnnInferenceMs ?? 0} ms ONNX`
+            : 'MobileNetV2 INT8 ONNX',
+          highlight: s.eyesClosed ? ('rose' as const) : ('teal' as const),
+          icon: Eye,
+        }
+      : {
+          label: 'Eye Aspect Ratio',
+          value: s && s.faceDetected ? s.avgEar.toFixed(3) : '--',
+          sub:
+            s && s.faceDetected
+              ? `L ${s.leftEar.toFixed(2)} · R ${s.rightEar.toFixed(2)}`
+              : `Cutoff < ${earThreshold.toFixed(2)}`,
+          highlight: s?.eyesClosed ? ('rose' as const) : ('teal' as const),
+          icon: Eye,
+        },
     {
       label: 'PERCLOS (60s)',
       value: s ? `${s.perclos.toFixed(1)}%` : '--',

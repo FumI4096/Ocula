@@ -61,6 +61,9 @@ export class FatigueSimulator {
         yawnCount: this.yawnCount,
         fatigueScore: Math.round(14 + Math.sin(elapsedSec * 0.5) * 4),
         level: 'alert',
+        engineUsed: 'landmark-v1',
+        cnnOpenProb: null,
+        cnnInferenceMs: null,
         activeSignals: [],
       }
     }
@@ -98,6 +101,9 @@ export class FatigueSimulator {
         yawnCount: this.yawnCount,
         fatigueScore: score,
         level: scoreToLevel(score),
+        engineUsed: 'landmark-v1',
+        cnnOpenProb: null,
+        cnnInferenceMs: null,
         activeSignals: [
           'Elevated PERCLOS (23%)',
           'Slow blinks (460 ms avg)',
@@ -143,6 +149,9 @@ export class FatigueSimulator {
       yawnCount: this.yawnCount,
       fatigueScore: score,
       level: scoreToLevel(score),
+      engineUsed: 'landmark-v1',
+      cnnOpenProb: null,
+      cnnInferenceMs: null,
       activeSignals: [
         'Elevated PERCLOS (38%)',
         isMicrosleep ? 'Microsleep detected' : 'Slow blinks (680 ms avg)',

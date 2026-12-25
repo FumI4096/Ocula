@@ -1,6 +1,4 @@
-import { Cpu, Eye, Layers } from 'lucide-react'
-import { useState } from 'react'
-import { CNN_ENGINE_METADATA } from '../engine/CnnPlaceholderEngine'
+import { Cpu, Eye, Layers, Loader2 } from 'lucide-react'
 import type { EngineId } from '../types/fatigue'
 
 export type AppPage = 'home' | 'monitor'
@@ -8,6 +6,7 @@ export type AppPage = 'home' | 'monitor'
 interface HeaderProps {
   activePage: AppPage
   activeEngine: EngineId
+  isLoadingCnn: boolean
   isSessionActive: boolean
   onNavigate: (page: AppPage) => void
   onSelectEngine: (id: EngineId) => void
@@ -16,12 +15,11 @@ interface HeaderProps {
 export function Header({
   activePage,
   activeEngine,
+  isLoadingCnn,
   isSessionActive,
   onNavigate,
   onSelectEngine,
 }: HeaderProps) {
-  const [showStage2Info, setShowStage2Info] = useState(false)
-
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
@@ -41,7 +39,7 @@ export function Header({
                   Ocula
                 </span>
                 <span className="rounded-full bg-teal-50 px-2 py-0.5 text-xs font-medium text-teal-700 ring-1 ring-teal-600/15">
-                  Stage 1
+                  {activeEngine === 'cnn-v2' ? 'Stage 2 · CNN' : 'Stage 1'}
                 </span>
               </span>
               <span className="hidden text-xs font-medium text-slate-500 sm:block">
@@ -88,75 +86,46 @@ export function Header({
           </nav>
         </div>
 
-        {/* Right Controls: Engine Switcher (on Monitor) + Privacy Badge */}
+        {/* Right Controls: Live Engine Switcher (Stage 1 Landmark vs Stage 2 Custom CNN) */}
         <div className="flex flex-wrap items-center gap-2.5">
           {activePage === 'monitor' && (
-            <div className="relative">
-              <div
-                className="flex items-center rounded-xl bg-slate-100 p-1 text-xs font-medium"
-                role="group"
-                aria-label="Detection Engine"
+            <div
+              className="flex items-center rounded-xl bg-slate-100 p-1 text-xs font-medium"
+              role="group"
+              aria-label="Detection Engine"
+            >
+              <button
+                type="button"
+                onClick={() => onSelectEngine('landmark-v1')}
+                className={`focus-ring inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 transition-colors ${
+                  activeEngine === 'landmark-v1'
+                    ? 'shadow-card bg-white text-slate-900'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
               >
-                <button
-                  type="button"
-                  onClick={() => {
-                    onSelectEngine('landmark-v1')
-                    setShowStage2Info(false)
-                  }}
-                  className={`focus-ring inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 transition-colors ${
-                    activeEngine === 'landmark-v1'
-                      ? 'shadow-card bg-white text-slate-900'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  <Cpu className="h-3.5 w-3.5 shrink-0 text-teal-600" />
-                  <span>Landmark Engine</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowStage2Info((prev) => !prev)}
-                  aria-expanded={showStage2Info}
-                  className="focus-ring inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-slate-600 transition-colors hover:text-slate-900"
-                  title="Stage 2 CNN Roadmap"
-                >
+                <Cpu className="h-3.5 w-3.5 shrink-0 text-teal-600" />
+                <span>Landmark Engine</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onSelectEngine('cnn-v2')}
+                className={`focus-ring inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 transition-colors ${
+                  activeEngine === 'cnn-v2'
+                    ? 'shadow-card bg-white text-slate-900'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+                title="Custom MobileNetV2 ONNX CNN (97.03% unseen-subject accuracy)"
+              >
+                {isLoadingCnn ? (
+                  <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-teal-600" />
+                ) : (
                   <Layers className="h-3.5 w-3.5 shrink-0 text-teal-600" />
-                  <span>Custom CNN</span>
-                  <span className="rounded bg-slate-200/90 px-1.5 py-0.5 text-[11px] font-semibold text-slate-700">
-                    Stage 2
-                  </span>
-                </button>
-              </div>
-
-              {showStage2Info && (
-                <div className="shadow-card absolute right-0 mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-2xl border border-slate-200 bg-white p-4">
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <p className="text-xs font-semibold uppercase tracking-wider text-teal-700">
-                        {CNN_ENGINE_METADATA.stageLabel}
-                      </p>
-                      <h3 className="mt-0.5 text-sm font-semibold text-slate-900">
-                        {CNN_ENGINE_METADATA.name}
-                      </h3>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setShowStage2Info(false)}
-                      className="focus-ring whitespace-nowrap rounded-md px-1.5 py-0.5 text-xs font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-800"
-                    >
-                      Close
-                    </button>
-                  </div>
-                  <p className="mt-2 text-xs leading-relaxed text-slate-600">
-                    {CNN_ENGINE_METADATA.description}
-                  </p>
-                  <div className="mt-3 rounded-lg bg-slate-50 p-2.5 text-xs text-slate-600">
-                    Built on a pluggable{' '}
-                    <code className="text-teal-700">FatigueEngine</code>{' '}
-                    interface so the trained ONNX CNN drops right into this
-                    toggle.
-                  </div>
-                </div>
-              )}
+                )}
+                <span>Custom CNN</span>
+                <span className="rounded bg-teal-50 px-1.5 py-0.5 text-[11px] font-semibold text-teal-700 ring-1 ring-teal-600/15">
+                  97% Acc
+                </span>
+              </button>
             </div>
           )}
         </div>

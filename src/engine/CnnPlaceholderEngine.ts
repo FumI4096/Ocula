@@ -1,17 +1,14 @@
 import type { EngineMetadata } from '../types/fatigue'
 
 /**
- * Stage 2 Roadmap Metadata:
- * Once we train our MobileNetV2 eye-state CNN on the MRL Eye Dataset and export it
- * to ONNX Runtime Web, this engine will crop each eye ROI using MediaPipe landmarks,
- * run CNN inference locally in the browser, and feed open/closed probabilities into
- * the same PERCLOS + fatigue pipeline.
+ * Stage 2 Custom MobileNetV2 CNN (INT8 ONNX) trained on the MRL Eye Dataset.
+ * Runs 100% locally in the browser via ONNX Runtime Web.
  */
 export const CNN_ENGINE_METADATA: EngineMetadata = {
   id: 'cnn-v2',
-  name: 'Custom CNN Eye Classifier',
-  stageLabel: 'Stage 2 · Planned',
+  name: 'Custom MobileNetV2 CNN',
+  stageLabel: 'Stage 2 · Active',
   description:
-    'MobileNetV2 transfer-learned CNN (ONNX Web) classifying cropped eye patches for robust detection with glasses & low light.',
-  available: false,
+    'Transfer-learned MobileNetV2 CNN (INT8 ONNX, 2.32 MB) trained on the MRL Eye Dataset (97.03% unseen-subject accuracy, 0.9965 ROC-AUC).',
+  available: true,
 }

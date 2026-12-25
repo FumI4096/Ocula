@@ -248,9 +248,9 @@ export function CameraViewport({
           </div>
         )}
 
-        {/* Live HUD Status Pill */}
+        {/* Live HUD Status Pills */}
         {mode === 'monitoring' && (
-          <div className="pointer-events-none absolute left-3 top-3 flex items-center gap-2">
+          <div className="pointer-events-none absolute inset-x-3 top-3 flex flex-wrap items-center justify-between gap-2">
             <span
               className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium backdrop-blur-md ${
                 snapshot?.faceDetected
@@ -273,6 +273,30 @@ export function CameraViewport({
                     ? 'Eyes Resting · Alarm Paused'
                     : 'Tracking 478 Landmarks'}
             </span>
+
+            {snapshot?.faceDetected &&
+              snapshot.engineUsed === 'cnn-v2' &&
+              snapshot.cnnOpenProb !== null && (
+                <span
+                  className={`font-mono-tabular inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium backdrop-blur-md ${
+                    snapshot.eyesClosed
+                      ? 'bg-rose-600/90 text-white'
+                      : 'bg-teal-700/85 text-white'
+                  }`}
+                >
+                  <span>
+                    CNN{' '}
+                    {snapshot.eyesClosed
+                      ? `${Math.round((1 - snapshot.cnnOpenProb) * 100)}% Closed`
+                      : `${Math.round(snapshot.cnnOpenProb * 100)}% Open`}
+                  </span>
+                  {snapshot.cnnInferenceMs !== null && (
+                    <span className="text-white/80">
+                      · {snapshot.cnnInferenceMs} ms
+                    </span>
+                  )}
+                </span>
+              )}
           </div>
         )}
 

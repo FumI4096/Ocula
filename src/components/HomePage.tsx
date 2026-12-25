@@ -363,19 +363,21 @@ export function HomePage({
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-slate-200/80 bg-white/70 p-4">
+                <div className="shadow-card rounded-xl border border-teal-200/80 bg-white p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-2 text-sm font-semibold text-slate-800">
+                    <span className="inline-flex items-center gap-2 text-sm font-semibold text-slate-900">
                       <Layers className="h-4 w-4 shrink-0 text-teal-600" />
                       Stage 2 · Custom MobileNetV2 CNN
                     </span>
-                    <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-600">
-                      Roadmap
+                    <span className="font-mono-tabular rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-700 ring-1 ring-teal-600/15">
+                      Live · 97.03% Acc
                     </span>
                   </div>
                   <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-                    Transfer-learned eye-state CNN trained on the MRL Eye Dataset
-                    and exported to ONNX Runtime Web for glasses and dim lighting.
+                    Transfer-learned on the MRL Eye Dataset (subject-grouped split,{' '}
+                    <code className="text-teal-700">0.9965</code> ROC-AUC) and
+                    quantized to <code className="text-teal-700">2.32 MB</code>{' '}
+                    INT8 ONNX for local browser inference.
                   </p>
                 </div>
               </div>

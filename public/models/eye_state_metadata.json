@@ -1,0 +1,12 @@
+{
+  "model": "MobileNetV2 (INT8 ONNX)",
+  "dataset": "MRL Eye Dataset",
+  "inputSize": 64,
+  "testAccuracy": 0.9703,
+  "testPrecision": 0.9877,
+  "testRecall": 0.9539,
+  "testF1": 0.9705,
+  "testRocAuc": 0.9965,
+  "sizeMb": 2.32,
+  "trainedAt": "2026-12-25T05:25:45.676347+00:00"
+}

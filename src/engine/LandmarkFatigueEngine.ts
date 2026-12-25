@@ -2,6 +2,8 @@ import {
   DEFAULT_CALIBRATION,
   type BlendshapeMap,
   type CalibrationProfile,
+  type CnnPrediction,
+  type EngineId,
   type EngineMetadata,
   type FatigueLevel,
   type FatigueSnapshot,
@@ -125,7 +127,9 @@ export class LandmarkFatigueEngine implements FatigueEngine {
     landmarks: NormalizedLandmark[] | null,
     timestamp: number,
     blendshapes?: BlendshapeMap | null,
-    aspectRatio = 1
+    aspectRatio = 1,
+    cnnPrediction?: CnnPrediction | null,
+    engineId: EngineId = 'landmark-v1'
   ): FatigueSnapshot {
     this.pruneOldEvents(timestamp)
 
@@ -221,7 +225,11 @@ export class LandmarkFatigueEngine implements FatigueEngine {
     }
 
     // 3. Eye closure, resting-eye detection, and blink / microsleep tracking
-    const rawEyesClosed = avgEar < this.calibration.earClosedThreshold
+    // In Stage 2 CNN mode, use the trained MobileNetV2 open-eye probability (< 0.45 = closed)
+    const usingCnn = engineId === 'cnn-v2' && cnnPrediction != null
+    const rawEyesClosed = usingCnn
+      ? cnnPrediction.avgOpenProb < 0.45
+      : avgEar < this.calibration.earClosedThreshold
     const eyesClosed = expressionPaused ? false : rawEyesClosed
     let currentClosureMs = 0
 
@@ -371,6 +379,9 @@ export class LandmarkFatigueEngine implements FatigueEngine {
       yawnCount: this.yawnCount,
       fatigueScore,
       level,
+      engineUsed: usingCnn ? 'cnn-v2' : 'landmark-v1',
+      cnnOpenProb: usingCnn ? cnnPrediction.avgOpenProb : null,
+      cnnInferenceMs: usingCnn ? cnnPrediction.inferenceMs : null,
       activeSignals,
     }
   }
@@ -587,6 +598,9 @@ export class LandmarkFatigueEngine implements FatigueEngine {
       yawnCount: this.yawnCount,
       fatigueScore: Math.round(this.smoothedScore),
       level: scoreToLevel(this.smoothedScore),
+      engineUsed: 'landmark-v1',
+      cnnOpenProb: null,
+      cnnInferenceMs: null,
       activeSignals: [],
     }
   }

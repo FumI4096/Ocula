@@ -1,4 +1,5 @@
 import type { FaceLandmarker } from '@mediapipe/tasks-vision'
+import type * as ort from 'onnxruntime-web'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { CameraViewport } from './components/CameraViewport'
 import { FatigueGauge } from './components/FatigueGauge'
@@ -8,6 +9,7 @@ import { InterventionBanner } from './components/InterventionBanner'
 import { MetricsGrid } from './components/MetricsGrid'
 import { TelemetryChart } from './components/TelemetryChart'
 import { LandmarkFatigueEngine } from './engine/LandmarkFatigueEngine'
+import { classifyEyesWithCnn, getEyeCnnSession } from './engine/cnnClassifier'
 import { getFaceLandmarker } from './engine/faceLandmarker'
 import {
   LEFT_EYE_INDICES,
@@ -20,6 +22,7 @@ import {
   DEFAULT_CALIBRATION,
   type AppMode,
   type CalibrationProfile,
+  type CnnPrediction,
   type DemoScenario,
   type EngineId,
   type FatigueLevel,
@@ -36,6 +39,7 @@ const CHIME_COOLDOWN_MS = 15_000
 export default function App() {
   const [activePage, setActivePage] = useState<AppPage>('home')
   const [activeEngine, setActiveEngine] = useState<EngineId>('landmark-v1')
+  const [isLoadingCnn, setIsLoadingCnn] = useState(false)
   const [mode, setMode] = useState<AppMode>('idle')
   const [isLoadingModel, setIsLoadingModel] = useState(false)
   const [cameraError, setCameraError] = useState<string | null>(null)
@@ -55,6 +59,11 @@ export default function App() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const streamRef = useRef<MediaStream | null>(null)
   const landmarkerRef = useRef<FaceLandmarker | null>(null)
+  const cnnSessionRef = useRef<ort.InferenceSession | null>(null)
+  const cnnBusyRef = useRef(false)
+  const lastCnnRunRef = useRef(0)
+  const latestCnnPredRef = useRef<CnnPrediction | null>(null)
+  const activeEngineRef = useRef<EngineId>(activeEngine)
   const engineRef = useRef<LandmarkFatigueEngine>(new LandmarkFatigueEngine())
   const simulatorRef = useRef<FatigueSimulator>(new FatigueSimulator())
   const rafRef = useRef<number | null>(null)
@@ -88,6 +97,26 @@ export default function App() {
   useEffect(() => {
     demoScenarioRef.current = demoScenario
   }, [demoScenario])
+
+  useEffect(() => {
+    activeEngineRef.current = activeEngine
+    if (activeEngine === 'cnn-v2' && !cnnSessionRef.current) {
+      setIsLoadingCnn(true)
+      getEyeCnnSession()
+        .then((session) => {
+          cnnSessionRef.current = session
+        })
+        .catch(() => {
+          setCameraError(
+            'Could not load the Stage 2 ONNX CNN model. Falling back to Landmark Engine.'
+          )
+          setActiveEngine('landmark-v1')
+        })
+        .finally(() => {
+          setIsLoadingCnn(false)
+        })
+    }
+  }, [activeEngine])
 
   const stopCameraTracks = useCallback(() => {
     if (rafRef.current !== null) {
@@ -216,11 +245,35 @@ export default function App() {
                 blendshapes[c.categoryName] = c.score
               }
             }
+            // Run Stage 2 MobileNetV2 ONNX CNN asynchronously (~10 FPS) without blocking video/overlay
+            if (
+              activeEngineRef.current === 'cnn-v2' &&
+              cnnSessionRef.current &&
+              landmarks &&
+              !cnnBusyRef.current &&
+              now - lastCnnRunRef.current >= 95
+            ) {
+              cnnBusyRef.current = true
+              lastCnnRunRef.current = now
+              const session = cnnSessionRef.current
+              void classifyEyesWithCnn(session, video, landmarks)
+                .then((pred) => {
+                  latestCnnPredRef.current = pred
+                })
+                .finally(() => {
+                  cnnBusyRef.current = false
+                })
+            }
+
             const snap = engineRef.current.processFrame(
               landmarks,
               now,
               blendshapes,
-              aspectRatio
+              aspectRatio,
+              activeEngineRef.current === 'cnn-v2'
+                ? latestCnnPredRef.current
+                : null,
+              activeEngineRef.current
             )
 
             if (canvas) {
@@ -432,6 +485,7 @@ export default function App() {
       <Header
         activePage={activePage}
         activeEngine={activeEngine}
+        isLoadingCnn={isLoadingCnn}
         isSessionActive={isSessionActive}
         onNavigate={handleNavigate}
         onSelectEngine={(id) => setActiveEngine(id)}
@@ -516,7 +570,7 @@ export default function App() {
             diagnostic device.
           </p>
           <p className="text-xs text-slate-500">
-            Powered by MediaPipe Face Landmarker · Pluggable Engine ready for Stage 2 CNN
+            Powered by MediaPipe Face Landmarker &amp; Custom MobileNetV2 ONNX CNN
           </p>
         </div>
       </footer>

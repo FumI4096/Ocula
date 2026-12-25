@@ -30,6 +30,26 @@ export interface TelemetryPoint {
   eyesClosed: boolean
 }
 
+export interface CnnPrediction {
+  leftOpenProb: number
+  rightOpenProb: number
+  avgOpenProb: number
+  inferenceMs: number
+}
+
+export interface CnnModelMetadata {
+  model: string
+  dataset: string
+  inputSize: number
+  testAccuracy: number
+  testPrecision: number
+  testRecall: number
+  testF1: number
+  testRocAuc: number
+  sizeMb: number
+  trainedAt: string
+}
+
 export interface FatigueSnapshot {
   timestamp: number
   faceDetected: boolean
@@ -63,6 +83,12 @@ export interface FatigueSnapshot {
   /** Composite fatigue score (0-100) */
   fatigueScore: number
   level: FatigueLevel
+  /** Active detection engine that produced this snapshot */
+  engineUsed: EngineId
+  /** Custom CNN open-eye probability (0-1) when running Stage 2 CNN */
+  cnnOpenProb: number | null
+  /** Last CNN inference latency in milliseconds */
+  cnnInferenceMs: number | null
   /** Human-readable reasons contributing to the current score */
   activeSignals: string[]
 }

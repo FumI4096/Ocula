@@ -1,6 +1,8 @@
 import type {
   BlendshapeMap,
   CalibrationProfile,
+  CnnPrediction,
+  EngineId,
   EngineMetadata,
   FatigueSnapshot,
   NormalizedLandmark,
@@ -9,9 +11,9 @@ import type {
 /**
  * Pluggable interface for fatigue detection engines.
  *
- * Stage 1 uses `LandmarkFatigueEngine` (MediaPipe facial landmarks + EAR/PERCLOS/MAR/Pitch).
- * Stage 2 will implement this same interface with a custom-trained CNN eye classifier
- * (exported to ONNX / TensorFlow.js) so the UI can switch engines live.
+ * Stage 1 uses landmark geometry (EAR/PERCLOS/MAR/Pitch).
+ * Stage 2 feeds custom MobileNetV2 ONNX CNN eye-state probabilities into
+ * the same temporal PERCLOS/blink/fatigue fusion pipeline.
  */
 export interface FatigueEngine {
   readonly metadata: EngineMetadata
@@ -22,6 +24,8 @@ export interface FatigueEngine {
     landmarks: NormalizedLandmark[] | null,
     timestamp: number,
     blendshapes?: BlendshapeMap | null,
-    aspectRatio?: number
+    aspectRatio?: number,
+    cnnPrediction?: CnnPrediction | null,
+    engineId?: EngineId
   ): FatigueSnapshot
 }
