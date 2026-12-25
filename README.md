@@ -34,4 +34,4 @@ npm run dev
 ```
 
 ## Disclaimer
-Ocula is a wellness and portfolio prototype—not a certified medical diagnostic device.
+Ocula is a mere prototype—not a certified medical diagnostic device.
