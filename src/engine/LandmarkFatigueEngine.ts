@@ -124,7 +124,8 @@ export class LandmarkFatigueEngine implements FatigueEngine {
   processFrame(
     landmarks: NormalizedLandmark[] | null,
     timestamp: number,
-    blendshapes?: BlendshapeMap | null
+    blendshapes?: BlendshapeMap | null,
+    aspectRatio = 1
   ): FatigueSnapshot {
     this.pruneOldEvents(timestamp)
 
@@ -142,10 +143,18 @@ export class LandmarkFatigueEngine implements FatigueEngine {
       return this.buildNoFaceSnapshot(timestamp)
     }
 
-    const leftEar = computeEyeAspectRatio(landmarks, LEFT_EYE_INDICES)
-    const rightEar = computeEyeAspectRatio(landmarks, RIGHT_EYE_INDICES)
+    const leftEar = computeEyeAspectRatio(
+      landmarks,
+      LEFT_EYE_INDICES,
+      aspectRatio
+    )
+    const rightEar = computeEyeAspectRatio(
+      landmarks,
+      RIGHT_EYE_INDICES,
+      aspectRatio
+    )
     const rawAvgEar = (leftEar + rightEar) / 2
-    const rawMar = computeMouthAspectRatio(landmarks)
+    const rawMar = computeMouthAspectRatio(landmarks, aspectRatio)
     const pitchRatio = computeHeadPitchRatio(landmarks)
     const rawPitchDeg = pitchRatioToDegrees(
       pitchRatio,

@@ -160,29 +160,36 @@ export default function App() {
       const landmarker = landmarkerRef.current
 
       if (video && landmarker && video.readyState >= 2) {
-        if (canvas && (canvas.width !== video.videoWidth || canvas.height !== video.videoHeight)) {
-          canvas.width = video.videoWidth || 640
-          canvas.height = video.videoHeight || 480
-        }
-
         if (video.currentTime !== lastVideoTimeRef.current) {
           lastVideoTimeRef.current = video.currentTime
+          const videoW = video.videoWidth || 640
+          const videoH = video.videoHeight || 480
+          const aspectRatio = videoW / videoH
+
           const result = landmarker.detectForVideo(video, now)
           const landmarks = result.faceLandmarks?.[0] ?? null
 
           if (modeRef.current === 'calibrating') {
             if (landmarks) {
-              const lEar = computeEyeAspectRatio(landmarks, LEFT_EYE_INDICES)
-              const rEar = computeEyeAspectRatio(landmarks, RIGHT_EYE_INDICES)
+              const lEar = computeEyeAspectRatio(
+                landmarks,
+                LEFT_EYE_INDICES,
+                aspectRatio
+              )
+              const rEar = computeEyeAspectRatio(
+                landmarks,
+                RIGHT_EYE_INDICES,
+                aspectRatio
+              )
               const avgEar = (lEar + rEar) / 2
-              if (avgEar > 0.12 && avgEar < 0.5) {
+              if (avgEar > 0.12 && avgEar < 0.55) {
                 calibEarsRef.current.push(avgEar)
               }
               calibPitchesRef.current.push(computeHeadPitchRatio(landmarks))
             }
 
             if (canvas && showOverlayRef.current) {
-              drawLandmarkOverlay(canvas, landmarks, null)
+              drawLandmarkOverlay(canvas, landmarks, null, videoW, videoH)
             }
 
             const elapsed = now - calibStartRef.current
@@ -212,12 +219,13 @@ export default function App() {
             const snap = engineRef.current.processFrame(
               landmarks,
               now,
-              blendshapes
+              blendshapes,
+              aspectRatio
             )
 
             if (canvas) {
               if (showOverlayRef.current) {
-                drawLandmarkOverlay(canvas, landmarks, snap)
+                drawLandmarkOverlay(canvas, landmarks, snap, videoW, videoH)
               } else {
                 const ctx = canvas.getContext('2d')
                 ctx?.clearRect(0, 0, canvas.width, canvas.height)

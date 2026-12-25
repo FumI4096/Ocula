@@ -22,8 +22,12 @@ const FOREHEAD_INDEX = 10
 const NOSE_TIP_INDEX = 1
 const CHIN_INDEX = 152
 
-function dist2D(a: NormalizedLandmark, b: NormalizedLandmark): number {
-  const dx = a.x - b.x
+function dist2D(
+  a: NormalizedLandmark,
+  b: NormalizedLandmark,
+  aspectRatio = 1
+): number {
+  const dx = (a.x - b.x) * aspectRatio
   const dy = a.y - b.y
   return Math.hypot(dx, dy)
 }
@@ -31,17 +35,20 @@ function dist2D(a: NormalizedLandmark, b: NormalizedLandmark): number {
 /**
  * Computes the Eye Aspect Ratio (EAR) from 6 ordered eye landmarks:
  * [outerCorner, upper1, upper2, innerCorner, lower2, lower1]
+ * Scales X by video aspectRatio (videoWidth / videoHeight) so EAR is
+ * geometrically identical on both landscape desktop and portrait mobile cameras.
  */
 export function computeEyeAspectRatio(
   landmarks: NormalizedLandmark[],
-  indices: readonly [number, number, number, number, number, number]
+  indices: readonly [number, number, number, number, number, number],
+  aspectRatio = 1
 ): number {
   const [p1, p2, p3, p4, p5, p6] = indices.map((i) => landmarks[i])
   if (!p1 || !p2 || !p3 || !p4 || !p5 || !p6) return 0
 
-  const vertical1 = dist2D(p2, p6)
-  const vertical2 = dist2D(p3, p5)
-  const horizontal = dist2D(p1, p4)
+  const vertical1 = dist2D(p2, p6, aspectRatio)
+  const vertical2 = dist2D(p3, p5, aspectRatio)
+  const horizontal = dist2D(p1, p4, aspectRatio)
 
   if (horizontal < 1e-6) return 0
   return (vertical1 + vertical2) / (2 * horizontal)
@@ -50,7 +57,10 @@ export function computeEyeAspectRatio(
 /**
  * Computes the Mouth Aspect Ratio (MAR) for yawn detection.
  */
-export function computeMouthAspectRatio(landmarks: NormalizedLandmark[]): number {
+export function computeMouthAspectRatio(
+  landmarks: NormalizedLandmark[],
+  aspectRatio = 1
+): number {
   const leftCorner = landmarks[61]
   const rightCorner = landmarks[291]
   const upperMid = landmarks[13]
@@ -73,12 +83,12 @@ export function computeMouthAspectRatio(landmarks: NormalizedLandmark[]): number
     return 0
   }
 
-  const width = dist2D(leftCorner, rightCorner)
+  const width = dist2D(leftCorner, rightCorner, aspectRatio)
   if (width < 1e-6) return 0
 
-  const v1 = dist2D(upperMid, lowerMid)
-  const v2 = dist2D(upperLeft, lowerLeft)
-  const v3 = dist2D(upperRight, lowerRight)
+  const v1 = dist2D(upperMid, lowerMid, aspectRatio)
+  const v2 = dist2D(upperLeft, lowerLeft, aspectRatio)
+  const v3 = dist2D(upperRight, lowerRight, aspectRatio)
 
   return (v1 + v2 + v3) / (3 * width)
 }

@@ -71,11 +71,11 @@ export function CameraViewport({
 
   return (
     <section className="shadow-card flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white">
-      {/* Viewport Area — grows naturally for idle/demo on mobile so buttons never clip; strict 16:9 for live video */}
+      {/* Viewport Area — portrait-friendly on mobile, strict 16:9 on desktop */}
       <div
         className={`relative w-full overflow-hidden bg-slate-900 ${
           isLive
-            ? 'aspect-video min-h-[260px]'
+            ? 'aspect-[4/5] max-h-[58svh] sm:aspect-video sm:max-h-none'
             : isDemo
               ? 'min-h-[300px] sm:aspect-video'
               : 'sm:aspect-video'

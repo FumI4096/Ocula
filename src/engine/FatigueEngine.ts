@@ -21,6 +21,7 @@ export interface FatigueEngine {
   processFrame(
     landmarks: NormalizedLandmark[] | null,
     timestamp: number,
-    blendshapes?: BlendshapeMap | null
+    blendshapes?: BlendshapeMap | null,
+    aspectRatio?: number
   ): FatigueSnapshot
 }
