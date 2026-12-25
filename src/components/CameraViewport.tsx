@@ -71,15 +71,23 @@ export function CameraViewport({
 
   return (
     <section className="shadow-card flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white">
-      {/* Viewport Area — strict 16:9 keeps webcam video and landmark canvas pixel-aligned */}
-      <div className="relative aspect-video w-full overflow-hidden bg-slate-900">
+      {/* Viewport Area — grows naturally for idle/demo on mobile so buttons never clip; strict 16:9 for live video */}
+      <div
+        className={`relative w-full overflow-hidden bg-slate-900 ${
+          isLive
+            ? 'aspect-video min-h-[260px]'
+            : isDemo
+              ? 'min-h-[300px] sm:aspect-video'
+              : 'sm:aspect-video'
+        }`}
+      >
         {/* Live Webcam Video (mirrored) */}
         <video
           ref={videoRef}
           playsInline
           muted
           className={`h-full w-full -scale-x-100 object-cover transition-opacity duration-300 ${
-            isLive ? 'opacity-100' : 'opacity-0'
+            isLive ? 'opacity-100' : 'pointer-events-none absolute inset-0 opacity-0'
           }`}
         />
 
@@ -91,9 +99,9 @@ export function CameraViewport({
           }`}
         />
 
-        {/* Idle Welcome State — Check 6: eased multi-stop gradient */}
+        {/* Idle Welcome State — normal flow on mobile (zero clipping), centered on sm+ */}
         {mode === 'idle' && (
-          <div className="bg-viewport-idle-eased absolute inset-0 flex flex-col items-center justify-center p-5 text-center sm:p-6">
+          <div className="bg-viewport-idle-eased relative flex flex-col items-center justify-center px-5 py-8 text-center sm:absolute sm:inset-0 sm:p-6">
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-600/10 text-teal-700 ring-1 ring-teal-600/20 sm:h-14 sm:w-14">
               <Camera className="h-6 w-6 sm:h-7 sm:w-7" />
             </div>
@@ -274,8 +282,9 @@ export function CameraViewport({
         )}
       </div>
 
-      {/* Controls Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/70 px-4 py-3">
+      {/* Controls Toolbar — only shown during active live or demo sessions */}
+      {(isLive || isDemo) && (
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/70 px-4 py-3">
         <div className="flex flex-wrap items-center gap-2">
           {isLive && (
             <>
@@ -353,6 +362,7 @@ export function CameraViewport({
           )}
         </div>
       </div>
+      )}
     </section>
   )
 }
