@@ -1,0 +1,129 @@
+@import "tailwindcss";
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  /* Check 7: Slashed zeros in code, monospace tokens, and tabular readouts */
+  code,
+  pre,
+  kbd,
+  samp,
+  .font-mono-tabular {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-variant-numeric: slashed-zero tabular-nums;
+    font-feature-settings: "zero" 1, "tnum" 1;
+  }
+}
+
+@layer utilities {
+  /* Check 11: Accessible, consistent high-contrast focus rings */
+  .focus-ring {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 focus-visible:ring-offset-white;
+  }
+
+  .focus-ring-slate {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900;
+  }
+
+  /* Check 16: Hue-tinted shadows on colored buttons & surfaces */
+  .shadow-card {
+    box-shadow:
+      0 1px 2px rgba(15, 23, 42, 0.04),
+      0 4px 12px -4px rgba(15, 23, 42, 0.05);
+  }
+
+  .shadow-teal-btn {
+    box-shadow:
+      0 1px 2px rgba(13, 148, 136, 0.2),
+      0 8px 18px -6px rgba(13, 148, 136, 0.42);
+  }
+
+  .shadow-teal-icon {
+    box-shadow: 0 6px 14px -4px rgba(13, 148, 136, 0.4);
+  }
+
+  .shadow-amber-soft {
+    box-shadow: 0 6px 18px -8px rgba(217, 119, 6, 0.25);
+  }
+
+  .shadow-rose-soft {
+    box-shadow: 0 6px 18px -8px rgba(225, 29, 72, 0.24);
+  }
+
+  /* Check 6: Smooth multi-stop eased gradients (eliminates banding) */
+  .bg-hero-eased {
+    background-image:
+      radial-gradient(
+        ellipse 75% 65% at 82% 18%,
+        rgba(20, 184, 166, 0.13) 0%,
+        rgba(20, 184, 166, 0.085) 26%,
+        rgba(20, 184, 166, 0.036) 54%,
+        rgba(20, 184, 166, 0.008) 78%,
+        rgba(20, 184, 166, 0) 100%
+      ),
+      linear-gradient(
+        180deg,
+        #f8fafc 0%,
+        #f7fafb 35%,
+        #f3f9f8 70%,
+        #f8fafc 100%
+      );
+  }
+
+  .bg-viewport-idle-eased {
+    background-image: linear-gradient(
+      145deg,
+      #f8fafc 0%,
+      #fbfdfd 28%,
+      #f7fcfb 54%,
+      #eef9f7 80%,
+      #e6f6f3 100%
+    );
+  }
+
+  .bg-viewport-demo-eased {
+    background-image: linear-gradient(
+      145deg,
+      #0f172a 0%,
+      #121d33 28%,
+      #13263a 56%,
+      #102d3c 80%,
+      #0d353e 100%
+    );
+  }
+
+  .bg-cta-eased {
+    background-image: linear-gradient(
+      135deg,
+      #0f766e 0%,
+      #0e8077 25%,
+      #0d8d83 55%,
+      #0c9488 80%,
+      #0f766e 100%
+    );
+  }
+
+  /* Check 9: Optical inline highlights that stick out without colliding vertically */
+  .highlight-mark {
+    display: inline;
+    padding-inline: 0.22em;
+    margin-inline: -0.22em;
+    padding-block: 0.02em;
+    border-radius: 0.25em;
+    background-color: rgba(20, 184, 166, 0.13);
+    color: #0f766e;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  /* Check 17: Hanging punctuation so quote text aligns pixel-straight on one edge */
+  .hanging-quote {
+    hanging-punctuation: first last;
+  }
+}
