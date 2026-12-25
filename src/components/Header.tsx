@@ -122,9 +122,6 @@ export function Header({
                   <Layers className="h-3.5 w-3.5 shrink-0 text-teal-600" />
                 )}
                 <span>Custom CNN</span>
-                <span className="rounded bg-teal-50 px-1.5 py-0.5 text-[11px] font-semibold text-teal-700 ring-1 ring-teal-600/15">
-                  97% Acc
-                </span>
               </button>
             </div>
           )}
