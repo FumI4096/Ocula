@@ -2,7 +2,8 @@
 
 **Ocula** is a privacy-first, browser-based ocular fatigue monitor and wellness intervention web app. All computer vision and neural-network inference run **100% locally on-device**—no video is ever uploaded or stored remotely.
 
-**Live Demo:** https://fumi4096.github.io/Ocula/ *(includes a webcam-free **Demo Mode**)*
+**Live Demo:** https://fumi4096.github.io/Ocula/ *(includes a webcam-free **Demo Mode**)*  
+**Hugging Face Model:** https://huggingface.co/Fumiipo2/ocula-eye-state-mobilenetv2
 
 ---
 
